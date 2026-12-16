@@ -1,0 +1,150 @@
+<title>Mockups cadastro → plano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: galeria vertical; cada passo = cabeçalho curto + seletor Proposto/Hoje + print em moldura de navegador */
+:root {
+  --bg: #f6f8fb; --card: #ffffff; --fg: #10213b; --muted: #5b6b80; --line: #e1e8f1;
+  --accent: #155dfc; --accent-soft: #eaf1ff; --on-accent: #ffffff; --warn: #b45309; --warn-soft: #fff4e5;
+  --font: "Plus Jakarta Sans", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b1424; --card: #111d31; --fg: #e8eef7; --muted: #9aaac0; --line: #22324a;
+  --accent: #6b97ff; --accent-soft: #18284a; --on-accent: #0b1424; --warn: #f5b04c; --warn-soft: #3a2a12; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0b1424; --card: #111d31; --fg: #e8eef7; --muted: #9aaac0; --line: #22324a;
+  --accent: #6b97ff; --accent-soft: #18284a; --on-accent: #0b1424; --warn: #f5b04c; --warn-soft: #3a2a12; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--font); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1, h2 { margin: 0; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; line-height: 1.1; }
+h2 { font-size: 22px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); max-width: 72ch; font-size: 16px; margin-top: 12px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.meta span { font-size: 13px; border: 1px solid var(--line); background: var(--card); padding: 5px 11px; border-radius: 999px; }
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 14px; max-width: 90ch; margin-top: 18px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+nav.toc a { font-size: 13px; color: var(--fg); text-decoration: none; padding: 5px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+
+.step { display: grid; gap: 14px; scroll-margin-top: 16px; }
+.step-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.step-title { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.num { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.tag.new { background: var(--accent); color: var(--on-accent); }
+.tag.same { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.tag.emu { background: var(--warn-soft); color: var(--warn); }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: 500 13px/1 var(--font); color: var(--muted); background: transparent; border: 0; padding: 8px 12px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; font-size: 14px; }
+.why b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.frame { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(16, 33, 59, .06); }
+.bar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 5px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: block; }
+.url { background: var(--bg); border-radius: 6px; padding: 3px 10px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.tall { max-height: 1100px; overflow-y: auto; }
+.changes { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; max-width: 95ch; }
+.changes li::marker { color: var(--accent); }
+.label-today { font-size: 12px; color: var(--warn); font-weight: 600; }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Korza · mockups · 9 nov 2026</p>
+    <h1 style="margin-top:10px">O fluxo do cadastro ao plano, já com as recomendações aplicadas nas telas reais.</h1>
+    <p class="lead">Cada mockup é a página real do admin (admin.korza.app) com as mudanças aplicadas por cima, numa conta de teste. Em cada passo, compare com a tela de hoje. A spec completa (estados, notas ao dev, prioridades) fica no outro artifact.</p>
+    <div class="meta"><span>Desktop 1440 px</span><span>Conta Loja Teste · Nuvemshop</span><span>Data estimada de 09/11: 30/11</span></div>
+    <p class="note"><b>Duas imagens são ilustrativas.</b> O celular da tela 06 usa o app real da Hiven no lugar do emulador, que ainda não existe. Ali o lojista veria a loja dele. O QR code e o código LT-4821 são fictícios.</p>
+    <nav class="toc" aria-label="Passos">
+      <a href="#s01">01 Cadastro</a><a href="#s02">02 Plataforma</a><a href="#s03">03 Identidade</a><a href="#s04">04 Abas e cor</a><a href="#s05">05 Notificação</a><a href="#s06">06 No celular</a><a href="#s07">07 Plano</a><a href="#s08">Painel sem assinatura</a><a href="#s09">Cobrança sem assinatura</a>
+    </nav>
+  </header>
+
+  <section class="step" id="s01">
+    <div class="step-head"><div class="step-title"><span class="num">01</span><h2>Criar conta</h2><span class="tag">Copy nova</span></div>
+      <div class="seg" role="group" aria-label="Versão"><button type="button" aria-pressed="true" data-src="img/01-cadastro.jpg">Proposto</button><button type="button" aria-pressed="false" data-src="img/orig-cadastro.jpg">Hoje</button></div></div>
+    <div class="why"><p><b>Objeção</b>"O que eu ganho criando a conta? Vou pagar?"</p><p><b>Próximo clique</b>Criar conta grátis</p></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">admin.korza.app/create-account</span></div><img src="img/01-cadastro.jpg" alt="Tela de criar conta proposta" loading="lazy"></div>
+    <ul class="changes"><li>Selo "Grátis, sem cartão" no lugar de "Painel do lojista".</li><li>Título vira promessa: "Veja o app da sua loja antes de decidir."</li><li>Botão "Criar conta grátis". Campos iguais.</li></ul>
+  </section>
+
+  <section class="step" id="s02">
+    <div class="step-head"><div class="step-title"><span class="num">02</span><h2>Plataforma</h2><span class="tag same">Igual</span></div></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">onboarding/{id}/choose-store</span></div><img src="img/02-plataforma.jpg" alt="Tela de escolha de plataforma" loading="lazy"></div>
+    <ul class="changes"><li>Só os chips do topo mudam: "Identidade" substitui "Nome do app" e "Logo".</li></ul>
+  </section>
+
+  <section class="step" id="s03">
+    <div class="step-head"><div class="step-title"><span class="num">03</span><h2>Identidade do app</h2><span class="tag new">Junta 2 telas</span></div>
+      <div class="seg" role="group" aria-label="Versão"><button type="button" aria-pressed="true" data-src="img/03-identidade.jpg">Proposto</button><button type="button" aria-pressed="false" data-src="img/orig-nome.jpg">Hoje: nome</button><button type="button" aria-pressed="false" data-src="img/orig-logo.jpg">Hoje: logo</button></div></div>
+    <div class="why"><p><b>Objeção</b>"Para que serve o link?" e "não tenho a logo agora"</p><p><b>Próximo clique</b>Continuar, sem travar por falta de logo</p></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">onboarding/{id}/app-identity</span></div><img src="img/03-identidade.jpg" alt="Tela de identidade proposta" loading="lazy"></div>
+    <ul class="changes"><li>Nome, link, logo e e-mail numa tela só. É esse passo a menos que abre espaço para a tela 06.</li><li>Logo opcional, com a inicial na cor da loja enquanto não houver logo.</li><li>Dica sob o link: "É daqui que vêm seus produtos, fotos e preços."</li></ul>
+  </section>
+
+  <section class="step" id="s04">
+    <div class="step-head"><div class="step-title"><span class="num">04</span><h2>Abas e cor</h2><span class="tag">Rótulo de prévia</span></div>
+      <div class="seg" role="group" aria-label="Versão"><button type="button" aria-pressed="true" data-src="img/04-navegacao.jpg">Sem emulador</button><button type="button" aria-pressed="false" data-src="img/04b-navegacao-emulador.jpg">Com emulador</button><button type="button" aria-pressed="false" data-src="img/orig-navegacao.jpg">Hoje</button></div></div>
+    <div class="why"><p><b>Objeção</b>"Meu app vai ser esse esqueleto cinza?"</p><p><b>Próximo clique</b>Continuar</p></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">onboarding/{id}/tab-bar</span></div><img src="img/04-navegacao.jpg" alt="Tela de abas com rótulo de prévia" loading="lazy"></div>
+    <ul class="changes"><li>Selo "Prévia" sobre o celular.</li><li>Legenda: "Prévia da sua marca. No app final, aqui entram seus produtos, fotos e preços."</li><li>Com o emulador, a legenda ganha uma linha que anuncia a tela 06.</li></ul>
+  </section>
+
+  <section class="step" id="s05">
+    <div class="step-head"><div class="step-title"><span class="num">05</span><h2>Notificação de teste</h2><span class="tag">Rótulo de prévia</span></div>
+      <div class="seg" role="group" aria-label="Versão"><button type="button" aria-pressed="true" data-src="img/05-notificacao.jpg">Proposto</button><button type="button" aria-pressed="false" data-src="img/orig-notificacao.jpg">Hoje</button></div></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">onboarding/{id}/notification</span></div><img src="img/05-notificacao.jpg" alt="Tela de notificação de teste" loading="lazy"></div>
+    <ul class="changes"><li>Mesmo selo e mesma legenda da tela 04. Formulário igual.</li></ul>
+  </section>
+
+  <section class="step" id="s06">
+    <div class="step-head"><div class="step-title"><span class="num">06</span><h2>Veja seu app no celular</h2><span class="tag new">Nova</span><span class="tag emu">Só com emulador</span></div></div>
+    <div class="why"><p><b>Objeção</b>"Como vai ficar de verdade, com os meus produtos?"</p><p><b>Próximo clique</b>Escanear o QR e depois "Ver como colocar no ar"</p></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">onboarding/{id}/preview-phone</span></div><img src="img/06-celular.jpg" alt="Tela nova com QR code para abrir o emulador" loading="lazy"></div>
+    <ul class="changes"><li>Momento de desejo antes do preço: o lojista abre a loja dele como app, no próprio celular.</li><li>A tela nunca trava: dá para seguir sem escanear ("Pular").</li><li>Sem o emulador, esta tela não existe e o fluxo vai direto ao plano.</li></ul>
+  </section>
+
+  <section class="step" id="s07">
+    <div class="step-head"><div class="step-title"><span class="num">07</span><h2>Plano</h2><span class="tag">Ponto alto</span></div>
+      <div class="seg" role="group" aria-label="Versão"><button type="button" aria-pressed="true" data-src="img/07-plano.jpg">Sem emulador</button><button type="button" aria-pressed="false" data-src="img/07b-plano-emulador.jpg">Com emulador</button><button type="button" aria-pressed="false" data-src="img/orig-plano.jpg">Hoje</button></div></div>
+    <div class="why"><p><b>Objeções</b>Prazo, custo, trabalho e cancelamento</p><p><b>Próximo clique</b>Assinar por R$ 399/mês. Quem tem dúvida vai para o WhatsApp, em vez de sair</p></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">onboarding/{id}/complete</span></div><img src="img/07-plano.jpg" alt="Página do plano proposta" loading="lazy"></div>
+    <ul class="changes"><li>Título com a data: "seu app no ar até 30 de novembro."</li><li>Checks: sem taxa de implantação, sem comissão, sem fidelidade, sem conta de desenvolvedor.</li><li>Linha do tempo "Como funciona daqui pra frente", com "é o seu único passo".</li><li>Lado direito: "o que você viu agora × o que entra no app final". Com o emulador, entra um QR menor para ver de novo.</li><li>Especialista no WhatsApp como link de texto. Prova social numa linha discreta no rodapé.</li></ul>
+  </section>
+
+  <section class="step" id="s08">
+    <div class="step-head"><div class="step-title"><span class="num">Painel</span><h2>Início sem assinatura</h2><span class="tag new">Nova versão</span></div>
+      <div class="seg" role="group" aria-label="Versão"><button type="button" aria-pressed="true" data-src="img/08-painel.jpg">Proposto</button><button type="button" aria-pressed="false" data-src="img/orig-painel.jpg">Hoje</button></div></div>
+    <div class="why"><p><b>Objeção</b>Quem clicou em "Agora não" volta e vê um painel zerado que não diz nada</p><p><b>Próximo clique</b>Assinar por R$ 399/mês</p></div>
+    <div class="frame"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">admin.korza.app/{loja}/dashboard</span></div><img src="img/08-painel.jpg" alt="Início do painel sem assinatura, proposto" loading="lazy"></div>
+    <ul class="changes"><li>Enquanto a conta não assina, os indicadores e os gráficos zerados saem do topo, junto com o filtro "Últimos 30 dias".</li><li>No lugar deles entra o bloco do plano: status, data, preço, objeções, CTA, WhatsApp e a linha do tempo em 5 passos ("Você está aqui" em "Você assina").</li><li>A faixa preta do topo e o card "Seu app" passam a mostrar a data.</li><li>Depois da assinatura, o Início volta a ser o de hoje.</li></ul>
+  </section>
+
+  <section class="step" id="s09">
+    <div class="step-head"><div class="step-title"><span class="num">Painel</span><h2>Cobrança sem assinatura</h2><span class="tag">Alterada</span></div>
+      <div class="seg" role="group" aria-label="Versão"><button type="button" aria-pressed="true" data-src="img/09-cobranca.jpg">Proposto</button><button type="button" aria-pressed="false" data-src="img/orig-cobranca.jpg">Hoje</button></div></div>
+    <div class="why"><p><b>Objeção</b>As mesmas da página do plano. Aqui só podem aparecer números aprovados</p><p><b>Próximo clique</b>Assinar por R$ 399/mês</p></div>
+    <div class="frame tall" tabindex="0" aria-label="Página de cobrança, role para ver tudo"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">admin.korza.app/{loja}/billing</span></div><img src="img/09-cobranca.jpg" alt="Página de cobrança proposta" loading="lazy"></div>
+    <ul class="changes"><li>Mesmo título, mesmos checks e mesmo link de WhatsApp da página do plano.</li><li>"O caminho": "em média 7 dias úteis, no máximo 14" vira "até 14 dias úteis · no ar até 30/11".</li><li>A seção de cases com % (Loum, Hiven, Belletonn) vira a linha de prova social.</li><li>No FAQ saem "em média 7 dias" e "migração sem custo". A fatura, a simulação e o resto ficam.</li></ul>
+  </section>
+</div>
+
+<script>
+document.querySelectorAll('.step').forEach(function (step) {
+  var img = step.querySelector('.frame img');
+  step.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      step.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      img.src = b.dataset.src;
+      img.alt = b.textContent + ': ' + step.querySelector('h2').textContent;
+    });
+  });
+});
+</script>

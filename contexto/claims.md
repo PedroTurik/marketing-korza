@@ -33,14 +33,14 @@ Peças antigas que usam o valor anterior são marcadas como desatualizadas no ca
 
 | ID | Afirmação | Como usar | Verificado | Status |
 | --- | --- | --- | --- | --- |
-| `prazo-14-dias` | Apps Android e iOS construídos e publicados em até 14 dias úteis, 100% pela Korza | Sempre "em até 14 dias úteis". A implantação é assíncrona e automática: "depois do onboarding, você não precisa fazer mais nada" | 2026-10-30 | Aprovado |
+| `prazo-14-dias` | Apps Android e iOS construídos e publicados em até 14 dias úteis, 100% pela Korza | Sempre "em até 14 dias úteis". ~~"depois do onboarding, você não precisa fazer mais nada"~~ deixou de valer em 2026-12-07 (há a reunião e a conta Apple do lojista). Confirmar com o Pedro se os 14 dias contam da reunião ou da conta Apple pronta | 2026-10-30 | Aprovado, com ressalva |
 | `plataformas` | Integra com Nuvemshop e Shopify | Citar as duas | 2026-10-26 | Aprovado |
 | `app-nativo` | App iOS e Android, com a identidade da marca | Livre | 2026-10-26 | Aprovado |
 | `preview-gratis` | O lojista vê gratuitamente como ficaria o app da loja | Oferta principal. Self-serve: cria a conta grátis e o onboarding mostra o preview. Ver [produto.md](produto.md) | 2026-10-26 | Aprovado |
-| `sem-conta-dev` | O lojista não precisa de conta de desenvolvedor: a Korza publica o app nas contas dela (Apple e Google) | Livre. Ex.: "Sem conta de desenvolvedor, sem taxa da Apple e do Google" | 2026-10-26 | Aprovado |
+| `sem-conta-dev` | O lojista não precisa de conta de desenvolvedor: a Korza publica o app nas contas dela (Apple e Google) | **Suspenso em 2026-12-07:** a Apple passou a exigir o app na conta do lojista, que paga os US$ 99/ano; a Korza ajuda a criar na reunião. Google não confirmado. Não usar "sem conta de desenvolvedor", "sem taxa da Apple" nem a conta Apple como dor que a Korza tira | 2026-10-26 | Suspenso |
 | `push-ilimitado` | Push ilimitado no plano | Livre | 2026-10-26 | Aprovado |
 | `sem-setup-comissao` | Sem taxa de setup e sem comissão sobre vendas; só a mensalidade | **Volátil**: planos e features comissionadas estão para sair. Confira a data de verificação; se tiver mais de 30 dias, pergunte antes de usar | 2026-11-06 | Aprovado |
-| `assina-sozinho` | O lojista assina o plano direto na plataforma, sem falar com ninguém | Livre. Ex.: "Crie a conta, veja seu app e assine na hora. Sem reunião." Vale para lojista novo | 2026-11-06 | Aprovado |
+| `assina-sozinho` | O lojista assina o plano direto na plataforma, sem falar com ninguém | **Suspenso em 2026-12-07:** a publicação na App Store exige conta Apple criada com instrução, e o fluxo passou a levar a uma reunião (link de agendamento no admin). Não usar "sem reunião" nem "assine na hora" | 2026-11-06 | Suspenso |
 
 ## Cases e clientes
 

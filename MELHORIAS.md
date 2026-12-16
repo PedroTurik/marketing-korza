@@ -42,6 +42,13 @@ Ao fazer, apagar a linha daqui e registrar onde ficou.
   não verificado, os vídeos ficam presos como privados até uma auditoria do Google.
 - **X:** a conta existe, mas usamos manualmente (reposts de cortes e carrosséis). A API é paga, e o público
   (lojistas Nuvemshop/Shopify) está pouco lá. Só reavaliar se o canal mostrar tração; antes, conferir o preço atual.
+- **Comentário que vira DM no Instagram** ("comenta APP que eu te mando..."): gera engajamento e captura contato. Pede um
+  material bom para entregar (ex.: checklist de pós-compra) e uma ferramenta de automação (tipo ManyChat, ~US$ 15/mês).
+  Volta depois que o ritmo do orgânico e o perfil estabilizarem (decisão de 2026-11-09).
+
+- **Remarketing de "criou conta e não agendou":** anúncio com vídeo do fundador convidando a agendar o lançamento, para quem
+  tem `CompleteRegistration` e não tem `Schedule`. Só quando o público passar de ~1 mil e o `Schedule` estiver chegando à
+  Meta (ideia de 2026-12-07).
 
 ## Limpeza
 

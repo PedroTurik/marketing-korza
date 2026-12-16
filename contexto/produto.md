@@ -49,7 +49,7 @@ Públicos estão em teste com 6 lojas e entram num plano futuro: ignorar nas pe�
 | Setup / implantação | Não tem |
 | Comissão sobre vendas | Não tem |
 | Fidelidade | Não tem |
-| Contas de desenvolvedor | Da Korza. O app é publicado nas contas Apple/Google da Korza; o lojista não paga US$ 99/ano + US$ 25 nem cria conta |
+| Contas de desenvolvedor | **Desde 2026-12-07, Apple na conta do lojista**, que paga os US$ 99/ano; a Korza orienta a criação na reunião de lançamento. Google: não confirmado. Antes, tudo nas contas da Korza |
 | Cancelamento | O app sai do ar. É assinatura: o app é da marca do lojista (identidade, produtos), mas não é propriedade dele |
 
 **Volátil:** novos planos e features comissionadas estão em preparação. Antes de usar preço ou "sem setup /

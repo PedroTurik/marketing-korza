@@ -1,0 +1,568 @@
+<title>Fluxo cadastro → plano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: documento de spec em coluna única; cada tela = wireframe à esquerda + notas ao dev à direita */
+:root {
+  --bg: #ffffff;
+  --surface: #f5f8fc;
+  --fg: #10213b;
+  --muted: #5b6b80;
+  --line: #e1e8f1;
+  --accent: #155dfc;
+  --accent-soft: #eaf1ff;
+  --on-accent: #ffffff;
+  --warn: #b45309;
+  --warn-soft: #fff4e5;
+  --ok: #15803d;
+  --ok-soft: #e9f8ef;
+  --wire: #d6dfeb;
+  --phone: #10213b;
+  --font: "Plus Jakarta Sans", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1626; --surface: #13203450; --fg: #e8eef7; --muted: #9aaac0; --line: #22324a;
+  --accent: #5b8cff; --accent-soft: #16264a; --on-accent: #0c1626; --warn: #f5b04c; --warn-soft: #3a2a12;
+  --ok: #5fd08b; --ok-soft: #12301f; --wire: #2a3b55; --phone: #000000; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0c1626; --surface: #13203450; --fg: #e8eef7; --muted: #9aaac0; --line: #22324a;
+  --accent: #5b8cff; --accent-soft: #16264a; --on-accent: #0c1626; --warn: #f5b04c; --warn-soft: #3a2a12;
+  --ok: #5fd08b; --ok-soft: #12301f; --wire: #2a3b55; --phone: #000000; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--font); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; margin: 0; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; line-height: 1.1; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 13px; }
+section { display: grid; gap: 20px; padding-top: 56px; }
+.lead { max-width: 68ch; color: var(--muted); font-size: 16px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+nav.toc a { font-size: 13px; color: var(--fg); text-decoration: none; border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 24px; }
+.answer { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 6px; }
+.answer b { font-size: 13px; color: var(--muted); font-weight: 600; }
+.answer span { font-size: 16px; font-weight: 600; }
+
+/* fluxo atual */
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.step { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+.step .n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.step h3 { font-size: 15px; }
+.doubt { font-size: 13px; background: var(--warn-soft); color: var(--fg); border-radius: 8px; padding: 8px 10px; }
+.doubt::before { content: "Dúvida: "; font-weight: 600; color: var(--warn); }
+.good { font-size: 13px; background: var(--ok-soft); border-radius: 8px; padding: 8px 10px; }
+.good::before { content: "Funciona: "; font-weight: 600; color: var(--ok); }
+
+/* diagrama */
+.flow { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: var(--surface); }
+.lane { display: flex; align-items: stretch; gap: 0; min-width: 980px; }
+.lane + .lane { margin-top: 14px; }
+.lane-label { width: 150px; flex: none; font-size: 12px; font-weight: 600; color: var(--muted); display: flex; align-items: center; }
+.node { flex: 1; border: 1px solid var(--wire); background: var(--bg); border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 500; display: grid; gap: 2px; align-content: center; }
+.node small { font-weight: 400; color: var(--muted); font-size: 11px; }
+.node.new { border-color: var(--accent); background: var(--accent-soft); }
+.node.peak { border: 2px solid var(--accent); }
+.node.ghost { border-style: dashed; color: var(--muted); background: transparent; }
+.arrow { width: 18px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--wire); }
+
+/* telas */
+.screen { border-top: 1px solid var(--line); padding-top: 32px; display: grid; gap: 18px; }
+.screen-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.tag { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; }
+.tag.alt { background: var(--accent-soft); color: var(--accent); }
+.tag.novo { background: var(--accent); color: var(--on-accent); }
+.tag.igual { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+.tag.emu { background: var(--warn-soft); color: var(--warn); }
+.screen-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .screen-body { grid-template-columns: 1fr; } }
+
+.funnel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .funnel { grid-template-columns: 1fr; } }
+.funnel div { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; font-size: 14px; }
+.funnel b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* wireframe */
+.wf { border: 1px solid var(--wire); border-radius: 14px; overflow: hidden; background: var(--bg); }
+.wf-bar { font-family: var(--mono); font-size: 11px; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--wire); background: var(--surface); }
+.wf-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); }
+@media (max-width: 520px) { .wf-split { grid-template-columns: 1fr; } }
+.wf-left { padding: 22px; display: grid; gap: 12px; align-content: start; }
+.wf-right { background: var(--surface); border-left: 1px solid var(--wire); padding: 18px; display: grid; place-items: center; gap: 10px; }
+.wf h4 { margin: 0; font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
+.wf .sub { font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { font-size: 10px; border: 1px solid var(--wire); border-radius: 999px; padding: 2px 7px; color: var(--muted); }
+.chips span.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.field { display: grid; gap: 4px; font-size: 12px; }
+.field .in { border: 1px solid var(--wire); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--muted); }
+.field .hint { font-size: 11px; color: var(--muted); }
+.btn { display: inline-flex; justify-content: center; align-items: center; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 13px; padding: 10px 14px; border-radius: 10px; }
+.btn.block { display: flex; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--wire); font-weight: 500; }
+.link { font-size: 12px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.small { font-size: 11px; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.center { text-align: center; }
+.price { border: 1px solid var(--wire); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+.price .v { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+.price .v small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12px; }
+.checks li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.tl li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; font-size: 12px; position: relative; padding-bottom: 10px; }
+.tl li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--accent); background: var(--bg); margin-top: 3px; }
+.tl li.you::before { background: var(--accent); }
+.tl li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 16px; bottom: 0; width: 2px; background: var(--wire); }
+.tl b { display: block; font-size: 12px; }
+.tl span { color: var(--muted); }
+.box { border: 1px solid var(--wire); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.box-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .cols2 { grid-template-columns: 1fr; } }
+.proof { font-size: 11px; color: var(--muted); border-top: 1px solid var(--wire); padding-top: 10px; text-align: center; }
+.date { font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+.phone { width: 150px; aspect-ratio: 9 / 19; max-width: 100%; border: 6px solid var(--phone); border-radius: 24px; background: var(--bg); position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; }
+.phone .ph-top { height: 22px; display: grid; place-items: center; }
+.phone .ph-top::after { content: ""; width: 46px; height: 10px; border-radius: 8px; background: var(--phone); }
+.phone .ph-body { padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-content: start; }
+.phone .ph-body .hero { grid-column: 1 / -1; height: 48px; border-radius: 6px; background: var(--accent-soft); }
+.phone .ph-body .card { height: 56px; border-radius: 6px; background: var(--wire); }
+.phone .ph-body .card.prod { background: linear-gradient(var(--accent-soft) 62%, transparent 62%), var(--surface); border: 1px solid var(--wire); position: relative; }
+.phone .ph-body .card.prod::after { content: "R$ 89,90"; position: absolute; left: 4px; bottom: 3px; font-size: 7px; font-weight: 600; color: var(--fg); }
+.phone .ph-tabs { display: flex; justify-content: space-around; font-size: 7px; color: var(--muted); padding: 5px 0 9px; border-top: 1px solid var(--wire); }
+.phone .ph-tabs span:first-child { color: var(--accent); font-weight: 600; }
+.badge-prev { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 700; letter-spacing: .06em; background: var(--warn); color: var(--bg); padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+.qr { width: 104px; height: 104px; max-width: 100%; border-radius: 8px; background:
+  conic-gradient(var(--fg) 25%, transparent 0 50%, var(--fg) 0 75%, transparent 0) 0 0 / 13px 13px;
+  border: 8px solid var(--bg); outline: 1px solid var(--wire); }
+
+/* notas */
+.notes { display: grid; gap: 14px; min-width: 0; }
+.notes dl { margin: 0; display: grid; gap: 12px; }
+.notes dt { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.notes dd { margin: 4px 0 0; font-size: 14px; }
+.notes ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.dev { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14px; display: grid; gap: 8px; }
+.dev::before { content: "Nota ao dev"; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.dev ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.state { border: 1px dashed var(--wire); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: grid; gap: 4px; }
+.state b { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.copy { font-style: normal; background: var(--accent-soft); border-radius: 4px; padding: 0 4px; }
+
+/* tabela de mudanças */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--mono); color: var(--muted); width: 36px; }
+.eff { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.eff.b { background: var(--ok-soft); color: var(--ok); }
+.eff.m { background: var(--accent-soft); color: var(--accent); }
+.eff.a { background: var(--warn-soft); color: var(--warn); }
+.callout { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 14px; max-width: 80ch; }
+a { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Korza · spec de produto · 9 nov 2026</p>
+    <h1 style="margin-top:10px">Do cadastro à assinatura: o lojista sai sabendo como fica, quando fica pronto e o que precisa fazer.</h1>
+    <p class="lead" style="margin-top:14px">Quem cria a conta grátis e termina o onboarding chega à página do plano sem saber como o app final vai ficar, quanto tempo leva e o que vem depois. Esta spec reorganiza o fim do fluxo como uma peça de venda: o lojista vê o app dele, entende o caminho até o app no ar e assina. A data estimada desta página é calculada ao vivo a partir de hoje.</p>
+    <div class="answers" aria-label="As três perguntas que o fluxo responde">
+      <div class="answer"><b>Como vai ficar?</b><span>Prévia rotulada + o que entra no app final. Com o emulador: a loja dele, com produtos, no celular.</span></div>
+      <div class="answer"><b>Quando fica pronto?</b><span>Seu app no ar até <span class="date js-date">30/11</span>, visível antes do botão de assinar.</span></div>
+      <div class="answer"><b>O que eu preciso fazer?</b><span>Só assinar. Linha do tempo com "você não precisa fazer mais nada".</span></div>
+    </div>
+    <nav class="toc" aria-label="Seções">
+      <a href="#atual">1. Fluxo atual</a><a href="#proposto">2. Fluxo proposto</a><a href="#telas">3. Tela a tela</a><a href="#plano">4. Página do plano</a><a href="#painel">4b. Painel sem assinatura</a><a href="#mudancas">5. Mudanças para o dev</a><a href="https://claude.ai/artifact/FwFwvrZ85Fyh9pLXiwvdZh" style="border-color:var(--accent);color:var(--accent)">Ver mockups ↗</a>
+    </nav>
+  </header>
+
+  <!-- 1 -->
+  <section id="atual">
+    <p class="eyebrow">1 · Fluxo atual</p>
+    <h2>Oito passos até o pagamento. O preview vende, o fim não explica.</h2>
+    <p class="lead">Percorrido numa conta nova em 09/11/2026 (Nuvemshop, admin.korza.app).</p>
+    <div class="steps">
+      <div class="step"><span class="n">01 · /create-account</span><h3>Criar conta</h3><p class="small">Nome, telefone, e-mail, loja. Login por link no e-mail.</p><div class="doubt">"É grátis? O que eu vou ver depois?" A tela não diz o que ele ganha.</div></div>
+      <div class="step"><span class="n">02 · choose-store</span><h3>Plataforma</h3><p class="small">Shopify ou Nuvemshop.</p><div class="good">Rápido, uma escolha.</div></div>
+      <div class="step"><span class="n">03 · app-name-link</span><h3>Nome, link e e-mail</h3><p class="small">Nome do app, link da loja, e-mail de contato.</p><div class="doubt">"Para que serve o link?" Nada diz que os produtos vêm dali.</div></div>
+      <div class="step"><span class="n">04 · app-logo</span><h3>Logo</h3><p class="small">Upload obrigatório (Continuar fica desabilitado sem logo).</p><div class="doubt">Quem não tem a logo à mão para aqui. Passo inteiro para um campo.</div></div>
+      <div class="step"><span class="n">05 · navegação</span><h3>Abas e cor</h3><p class="small">Até 5 abas, cor de destaque. Preview: esqueleto cinza.</p><div class="doubt">"Meu app vai ser só isso?" Esqueleto sem produto e sem rótulo de prévia.</div></div>
+      <div class="step"><span class="n">06 · notification</span><h3>Notificação de teste</h3><p class="small">Título e mensagem, preview na tela bloqueada.</p><div class="good">Melhor momento de desejo do fluxo.</div></div>
+      <div class="step"><span class="n">07 · complete</span><h3>Página do plano</h3><p class="small">"Seu app está pronto para nascer." R$ 399/mês, 3 checks, Assinar, "Agora não".</p><div class="doubt">Sem prazo, sem data, sem "o que acontece depois". Não fala de comissão nem de conta de desenvolvedor. Sem saída para quem quer conversar.</div></div>
+      <div class="step"><span class="n">08 · Stripe</span><h3>Pagamento</h3><p class="small">Checkout Stripe, cupom na tela.</p><div class="good">Sem atrito extra.</div></div>
+      <div class="step"><span class="n">fora do fluxo · /dashboard</span><h3>Início (painel) sem assinatura</h3><p class="small">Faixa "Assinar e começar", indicadores e gráficos zerados, card "Seu app" abaixo da dobra.</p><div class="doubt">Quem clicou em "Agora não" volta e vê só zeros. Nada de data, de preço ou do que acontece depois.</div></div>
+      <div class="step"><span class="n">fora do fluxo · /billing</span><h3>Cobrança (painel)</h3><p class="small">Página rica: "O caminho" (linha do tempo), prévia da fatura, simulação, FAQ, cases.</p><div class="doubt">O melhor conteúdo está escondido num menu que o lojista não abre. Usa números fora da lista aprovada (ver mudança 3).</div></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="proposto">
+    <p class="eyebrow">2 · Fluxo proposto</p>
+    <h2>Mesmos oito passos com o emulador, sete sem ele.</h2>
+    <p class="lead">Nome, link e logo viram uma tela só. Esse passo economizado paga a tela nova do emulador. A página do plano vira o ponto alto e responde às três perguntas antes do botão.</p>
+    <div class="flow" role="img" aria-label="Diagrama do fluxo proposto com e sem emulador">
+      <div class="lane">
+        <div class="lane-label">Com emulador</div>
+        <div class="node">Criar conta<small>copy nova</small></div><div class="arrow">→</div>
+        <div class="node">Plataforma<small>igual</small></div><div class="arrow">→</div>
+        <div class="node new">Identidade<small>nome + link + logo</small></div><div class="arrow">→</div>
+        <div class="node">Abas e cor<small>rótulo de prévia</small></div><div class="arrow">→</div>
+        <div class="node">Notificação<small>igual</small></div><div class="arrow">→</div>
+        <div class="node new">Veja no celular<small>QR / deep link</small></div><div class="arrow">→</div>
+        <div class="node new peak">Plano<small>data + linha do tempo</small></div><div class="arrow">→</div>
+        <div class="node">Stripe<small>igual</small></div>
+      </div>
+      <div class="lane">
+        <div class="lane-label">Sem emulador (fallback, hoje)</div>
+        <div class="node">Criar conta<small>copy nova</small></div><div class="arrow">→</div>
+        <div class="node">Plataforma<small>igual</small></div><div class="arrow">→</div>
+        <div class="node new">Identidade<small>nome + link + logo</small></div><div class="arrow">→</div>
+        <div class="node">Abas e cor<small>rótulo de prévia</small></div><div class="arrow">→</div>
+        <div class="node">Notificação<small>igual</small></div><div class="arrow">→</div>
+        <div class="node ghost">pula<small>sem a tela</small></div><div class="arrow">→</div>
+        <div class="node new peak">Plano<small>prévia rotulada</small></div><div class="arrow">→</div>
+        <div class="node">Stripe<small>igual</small></div>
+      </div>
+    </div>
+    <div class="legend"><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>nova ou alterada</span><span><i style="border:2px solid var(--accent)"></i>ponto alto (assinatura)</span><span><i style="border-style:dashed"></i>só existe com o emulador</span></div>
+    <div class="callout"><b>Emulador antes do cadastro: fica de fora.</b> O emulador é um app de celular, e o lojista só consegue abrir a loja dele nele depois de terminar a configuração (via QR code ou deep link). Por isso ele entra num ponto só, logo antes do plano. Antes do cadastro, a tela de criar conta só promete o que ele vai ver.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="telas">
+    <p class="eyebrow">3 · Tela a tela</p>
+    <h2>Só as telas novas ou alteradas.</h2>
+    <p class="lead">Plataforma, notificação de teste e Stripe ficam como estão. Toda copy abaixo é final.</p>
+
+    <!-- 3.1 cadastro -->
+    <article class="screen" id="t-cadastro">
+      <div class="screen-head"><span class="tag alt">Alterada</span><h3>01 · Criar conta</h3></div>
+      <div class="funnel"><div><b>Objeção que resolve</b>"O que eu ganho criando a conta? Vou pagar?"</div><div><b>Próximo clique</b>Criar conta grátis</div></div>
+      <div class="screen-body">
+        <div class="wf"><div class="wf-bar">admin.korza.app/create-account</div>
+          <div class="wf-split">
+            <div class="wf-left">
+              <span class="eyebrow" style="font-size:10px">Grátis, sem cartão</span>
+              <h4>Veja o app da sua loja antes de decidir.</h4>
+              <p class="sub">Crie sua conta, monte o app com a sua marca em poucos minutos e veja como ele fica. Você acessa por um link no seu e-mail, sem senha.</p>
+              <div class="field">Nome completo<div class="in">Seu nome</div></div>
+              <div class="field">Telefone<div class="in">(11) 91234-5678</div></div>
+              <div class="field">E-mail<div class="in">seu@email.com</div></div>
+              <div class="field">Nome da loja<div class="in">Nome da sua loja</div></div>
+              <span class="btn block">Criar conta grátis →</span>
+              <p class="small center">Já tem conta? <span class="link">Entrar</span></p>
+            </div>
+            <div class="wf-right"><div class="phone"><div class="ph-top"></div><div class="ph-body"><div class="hero"></div><div class="card"></div><div class="card"></div></div><div class="ph-tabs"><span>Início</span><span>Carrinho</span><span>Buscar</span></div></div><p class="small center">Mantém a arte atual (tela bloqueada com pushs).</p></div>
+          </div>
+        </div>
+        <div class="notes"><dl>
+          <div><dt>O que muda</dt><dd>Título "Criar conta" vira promessa: <span class="copy">Veja o app da sua loja antes de decidir.</span> Botão vira <span class="copy">Criar conta grátis</span>. Selo <span class="copy">Grátis, sem cartão</span>. Campos iguais.</dd></div>
+          <div><dt>Estados</dt><dd>Iguais aos de hoje (validação de campo, envio do link, "Confira seu e-mail").</dd></div>
+        </dl>
+        <div class="dev"><ul><li>Só copy. Nenhum dado novo.</li><li>"Sem cartão" vale porque a conta grátis não pede pagamento até a página do plano.</li></ul></div></div>
+      </div>
+    </article>
+
+    <!-- 3.2 identidade -->
+    <article class="screen" id="t-identidade">
+      <div class="screen-head"><span class="tag novo">Junta 2 telas</span><h3>03 · Identidade do app (nome, link e logo)</h3></div>
+      <div class="funnel"><div><b>Objeção que resolve</b>"Para que serve o link da loja?" e "não tenho a logo agora"</div><div><b>Próximo clique</b>Continuar (sem travar por falta de logo)</div></div>
+      <div class="screen-body">
+        <div class="wf"><div class="wf-bar">onboarding/{id}/app-identity</div>
+          <div class="wf-split">
+            <div class="wf-left">
+              <div class="chips"><span>Nuvemshop</span><span class="on">Identidade</span><span>Navegação</span><span>Notificação</span></div>
+              <h4>Como seu app vai aparecer no celular?</h4>
+              <p class="sub">Nome e ícone na tela inicial do seu cliente.</p>
+              <div class="field">Nome do app<div class="in">Loja Teste</div></div>
+              <div class="field">Link da sua loja<div class="in">lojateste.lojavirtualnuvem.com.br ✓</div><span class="hint">É daqui que vêm seus produtos, fotos e preços.</span></div>
+              <div class="field">Logo<div class="in" style="display:flex;gap:10px;align-items:center"><span style="width:34px;height:34px;border-radius:9px;background:var(--wire);display:inline-block"></span>Arraste a logo ou clique para enviar</div><span class="hint">Opcional agora. Sem logo, usamos a inicial da loja na sua cor.</span></div>
+              <div class="field">E-mail de contato do app<div class="in">contato@sualoja.com.br</div></div>
+              <div class="row"><span class="btn ghost">Voltar</span><span class="btn">Continuar</span></div>
+            </div>
+            <div class="wf-right"><div class="phone"><div class="ph-top"></div><div class="ph-body" style="grid-template-columns:repeat(3,1fr)"><div class="card" style="height:28px"></div><div class="card" style="height:28px"></div><div class="card" style="height:28px;background:var(--accent)"></div></div><div class="ph-tabs"><span></span></div></div><p class="small center">Preview atual da tela inicial, igual.</p></div>
+          </div>
+        </div>
+        <div class="notes"><dl>
+          <div><dt>O que muda</dt><dd>As telas "Nome e link" e "Logo" viram uma. A logo deixa de travar o Continuar. Dica nova sob o link: <span class="copy">É daqui que vêm seus produtos, fotos e preços.</span></dd></div>
+          <div><dt>Estados</dt><dd>
+            <div class="states">
+              <div class="state"><b>Validando link</b>Spinner no campo, Continuar desabilitado.</div>
+              <div class="state"><b>Link inválido</b><span class="copy">Não achamos uma loja Nuvemshop nesse link. Confira e tente de novo.</span></div>
+              <div class="state"><b>Sem logo</b>Ícone com a inicial; logo pode ser trocada depois em App.</div>
+            </div></dd></div>
+        </dl>
+        <div class="dev"><ul><li>Logo opcional já está em <code>dev</code> (radar, 2026-10-30). Esta tela só junta os dois formulários.</li><li>Editor de enquadramento da logo abre inline, abaixo do campo, depois do upload.</li><li>A mensagem de link inválido usa a plataforma escolhida no passo anterior.</li><li>Se o emulador precisar validar que a loja é pública, faça aqui, no blur do campo.</li></ul></div></div>
+      </div>
+    </article>
+
+    <!-- 3.3 navegação -->
+    <article class="screen" id="t-nav">
+      <div class="screen-head"><span class="tag alt">Alterada</span><h3>04 · Abas e cor (rótulo de prévia)</h3></div>
+      <div class="funnel"><div><b>Objeção que resolve</b>"Meu app vai ser esse esqueleto cinza?"</div><div><b>Próximo clique</b>Continuar</div></div>
+      <div class="screen-body">
+        <div class="wf"><div class="wf-bar">onboarding/{id}/navigation</div>
+          <div class="wf-split">
+            <div class="wf-left">
+              <div class="chips"><span>Nuvemshop</span><span>✓ Loja Teste</span><span class="on">Navegação</span><span>Notificação</span></div>
+              <h4>Monte a barra de navegação</h4>
+              <p class="sub">Até 5 atalhos. O resultado aparece ao vivo no celular ao lado.</p>
+              <div class="field"><div class="in">Início · Carrinho · Buscar · + aba</div></div>
+              <div class="field">Cor de destaque<div class="in">● ● ● ● ●</div></div>
+              <div class="row"><span class="btn ghost">Voltar</span><span class="btn">Continuar</span></div>
+            </div>
+            <div class="wf-right">
+              <div class="phone"><span class="badge-prev">PRÉVIA</span><div class="ph-top"></div><div class="ph-body"><div class="hero"></div><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div></div><div class="ph-tabs"><span>Início</span><span>Carrinho</span><span>Buscar</span></div></div>
+              <p class="small center" style="max-width:200px">Prévia da sua marca. No app final, aqui entram seus produtos, fotos e preços.</p>
+            </div>
+          </div>
+        </div>
+        <div class="notes"><dl>
+          <div><dt>O que muda</dt><dd>Selo <span class="copy">PRÉVIA</span> sobre o celular e legenda fixa abaixo dele: <span class="copy">Prévia da sua marca. No app final, aqui entram seus produtos, fotos e preços.</span> Vale também para a tela de notificação, que usa o mesmo celular.</dd></div>
+          <div><dt>Com emulador</dt><dd>Legenda ganha uma segunda linha: <span class="copy">No fim, você vê o app com seus produtos no seu celular.</span> Cria expectativa para a tela 06.</dd></div>
+          <div><dt>Estados</dt><dd>Iguais aos de hoje.</dd></div>
+        </dl>
+        <div class="dev"><ul><li>Componente único de legenda sob o celular do onboarding, com a variante "com emulador" por feature flag (<code>emulator_enabled</code>).</li></ul></div></div>
+      </div>
+    </article>
+
+    <!-- 3.4 emulador -->
+    <article class="screen" id="t-emulador">
+      <div class="screen-head"><span class="tag novo">Nova</span><span class="tag emu">Só com emulador</span><h3>06 · Veja seu app no celular</h3></div>
+      <div class="funnel"><div><b>Objeção que resolve</b>"Como vai ficar de verdade, com os meus produtos?"</div><div><b>Próximo clique</b>Escanear o QR e depois "Ver como colocar no ar"</div></div>
+      <div class="screen-body">
+        <div class="wf"><div class="wf-bar">onboarding/{id}/preview-phone</div>
+          <div class="wf-split">
+            <div class="wf-left">
+              <div class="chips"><span>✓ Loja Teste</span><span>✓ 3 abas</span><span>✓ Notificação</span><span class="on">No celular</span></div>
+              <h4>Agora veja a Loja Teste no seu celular, com seus produtos.</h4>
+              <p class="sub">Aponte a câmera do celular para o código. O app de prévia abre a sua loja do jeito que seus clientes vão ver.</p>
+              <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="qr" aria-label="QR code"></div><div class="small" style="max-width:200px">Não abriu? Baixe o <b>Korza Preview</b> na App Store ou no Google Play e entre com o código <b class="mono">LT-4821</b>.</div></div>
+              <div class="box" style="background:var(--ok-soft);border-color:transparent"><span style="font-size:12px"><b>✓ Aberto no seu celular.</b> Navegue à vontade. Quando quiser, siga.</span></div>
+              <div class="row"><span class="btn ghost">Voltar</span><span class="btn">Ver como colocar no ar →</span></div>
+              <p class="small">Prefiro ver depois. <span class="link">Pular</span></p>
+            </div>
+            <div class="wf-right">
+              <div class="phone"><div class="ph-top"></div><div class="ph-body"><div class="hero"></div><div class="card prod"></div><div class="card prod"></div><div class="card prod"></div><div class="card prod"></div></div><div class="ph-tabs"><span>Início</span><span>Carrinho</span><span>Buscar</span></div></div>
+              <p class="small center">Ilustração: a loja dele com produtos.</p>
+            </div>
+          </div>
+        </div>
+        <div class="notes"><dl>
+          <div><dt>Por que é uma tela e não um bloco</dt><dd>É o momento de desejo antes do preço. Se o QR dividir a tela com o preço, o lojista decide sobre custo antes de se ver vendendo. O passo extra é pago pela fusão nome + logo.</dd></div>
+          <div><dt>No celular (onboarding aberto no próprio celular)</dt><dd>Troca o QR por botão: <span class="copy">Abrir meu app</span> (deep link). Sem o app instalado, o link leva à loja de apps.</dd></div>
+          <div><dt>Estados</dt><dd>
+            <div class="states">
+              <div class="state"><b>Carregando</b>QR em skeleton, texto <span class="copy">Preparando sua prévia…</span></div>
+              <div class="state"><b>Aguardando</b>QR visível. Continuar ativo desde o início: a tela não trava ninguém.</div>
+              <div class="state"><b>Aberto no celular</b>Faixa verde <span class="copy">Aberto no seu celular. Navegue à vontade. Quando quiser, siga.</span></div>
+              <div class="state"><b>Erro na loja</b><span class="copy">Não conseguimos carregar os produtos de lojateste.lojavirtualnuvem.com.br. Confira se a loja está publicada e sem senha.</span> Botões: Corrigir link · Seguir sem a prévia.</div>
+              <div class="state"><b>Sem loja / sem link</b>Tela não aparece. Vai direto ao plano (fallback).</div>
+            </div></dd></div>
+        </dl>
+        <div class="dev"><ul>
+          <li>Dados: id da conta, link da loja, plataforma, nome, logo, abas e cor (o emulador precisa da configuração do onboarding).</li>
+          <li>QR = deep link para o app emulador com um token de sessão curto. Código manual de 6 caracteres como alternativa.</li>
+          <li>Estado "aberto no celular": o emulador avisa o backend ao abrir; o onboarding faz polling ou ouve por websocket. Se for caro, pule esse estado no v1.</li>
+          <li>Nome do app emulador (Korza Preview) é provisório.</li>
+          <li>Evento de analytics: <code>preview_phone_opened</code>, para medir quem abre o emulador e quanto isso muda a taxa de assinatura.</li>
+        </ul></div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 4 -->
+  <section id="plano">
+    <p class="eyebrow">4 · Página do plano + como funciona daqui pra frente</p>
+    <h2>Uma tela que responde às três perguntas e fecha a venda.</h2>
+    <p class="lead">Substitui a tela <code>complete</code> de hoje. A linha do tempo de "O caminho", hoje escondida em Cobrança, sobe para cá com a data estimada. É o mesmo componente usado em Cobrança enquanto a conta não assinou.</p>
+
+    <article class="screen" id="t-plano" style="border-top:0;padding-top:0">
+      <div class="screen-head"><span class="tag alt">Alterada</span><span class="tag igual">Ponto alto</span><h3>07 · Plano</h3></div>
+      <div class="funnel"><div><b>Objeções que resolve</b>Prazo (data), custo (sem setup, sem comissão), trabalho (sem conta de desenvolvedor, você não faz mais nada), cancelamento (sem fidelidade)</div><div><b>Próximo clique</b>Assinar por R$ 399/mês. Saída para quem duvida: falar com especialista no WhatsApp</div></div>
+      <div class="wf"><div class="wf-bar">onboarding/{id}/complete · também /{loja}/billing antes da assinatura</div>
+        <div class="wf-split">
+          <div class="wf-left" style="gap:14px">
+            <div class="chips"><span>✓ Nuvemshop</span><span>✓ Loja Teste</span><span>✓ 3 abas</span><span>✓ Notificação</span></div>
+            <span class="eyebrow" style="font-size:10px">Tudo pronto</span>
+            <h4>Loja Teste, seu app pode estar na App Store e no Google Play até <span class="date js-date-long">30 de novembro</span>.</h4>
+            <p class="sub">Assine hoje e a gente começa a construir. Você não precisa fazer mais nada.</p>
+            <div class="price">
+              <div class="v">R$ 399<small>/mês</small></div>
+              <ul class="checks"><li>Sem taxa de implantação</li><li>Sem comissão sobre suas vendas</li><li>Sem fidelidade. Cancele quando quiser</li><li>Sem conta de desenvolvedor: publicamos por você</li></ul>
+            </div>
+            <span class="btn block">Assinar por R$ 399/mês →</span>
+            <p class="small center">🔒 Pagamento seguro pelo Stripe · Tem cupom? Use na próxima tela</p>
+            <div class="box">
+              <span class="box-title">Como funciona daqui pra frente</span>
+              <ol class="tl">
+                <li class="you"><div><b>Hoje · Você assina</b><span>É o seu único passo.</span></div></li>
+                <li><div><b>Nos próximos dias · A Korza constrói</b><span>Seu app com seus produtos, sua logo, suas cores e as abas que você escolheu.</span></div></li>
+                <li><div><b>Publicação · App Store e Google Play</b><span>Enviamos nas contas da Korza. Sem conta de desenvolvedor, sem taxa da Apple e do Google.</span></div></li>
+                <li><div><b>Até <span class="js-date">30/11</span> · Seu app no ar</b><span>Você recebe um aviso aqui no painel.</span></div></li>
+                <li><div><b>Depois · Você fala com seu cliente</b><span>Mande sua oferta direto na tela do celular dele, pelo painel, quantas vezes quiser.</span></div></li>
+              </ol>
+              <p class="small">Prazo: até 14 dias úteis a partir da assinatura. Você não precisa fazer mais nada.</p>
+            </div>
+            <div class="cols2">
+              <div class="box"><span class="box-title">O que você viu agora</span><ul class="checks" style="font-size:11px"><li>Nome e ícone</li><li>Cores e abas</li><li>Uma notificação com a sua marca</li></ul></div>
+              <div class="box"><span class="box-title">O que entra no app final</span><ul class="checks" style="font-size:11px"><li>Seus produtos, fotos e preços, direto da sua loja Nuvemshop</li><li>Carrinho e busca</li><li>App iOS e Android com a sua marca</li><li>Notificações ilimitadas pelo painel</li></ul></div>
+            </div>
+            <p class="small center">Ainda com dúvida? <span class="link">Fale com um especialista no WhatsApp</span></p>
+            <p class="small center"><span class="link" style="color:var(--muted)">Agora não, ir para o painel</span></p>
+            <p class="proof">Mais de 60 e-commerces já escolheram a Korza · Mais de 200 mil downloads nos apps da Korza</p>
+          </div>
+          <div class="wf-right" style="align-content:start;padding-top:40px">
+            <div class="phone"><span class="badge-prev">PRÉVIA</span><div class="ph-top"></div><div class="ph-body"><div class="hero" style="height:34px;background:var(--surface);border:1px solid var(--wire);grid-column:1/-1"></div><div class="card"></div><div class="card"></div></div><div class="ph-tabs"><span>Início</span><span>Carrinho</span><span>Buscar</span></div></div>
+            <p class="small center" style="max-width:200px"><b>Sem emulador:</b> celular atual com o push que ele escreveu, selo PRÉVIA.</p>
+            <div style="height:1px;background:var(--wire);width:80%"></div>
+            <div class="qr" style="width:80px;height:80px"></div>
+            <p class="small center" style="max-width:200px"><b>Com emulador:</b> <span class="copy">Veja de novo no seu celular</span> + QR menor, para quem pulou a tela 06.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <div class="notes"><dl>
+          <div><dt>O que muda em relação a hoje</dt><dd><ul>
+            <li>Título com a data: <span class="copy">seu app pode estar na App Store e no Google Play até 30 de novembro</span>, no lugar de "está pronto para nascer".</li>
+            <li>Checks: entram <span class="copy">Sem comissão sobre suas vendas</span> e <span class="copy">Sem conta de desenvolvedor</span>; "Cobrança mensal no cartão" sai (vai para o Stripe).</li>
+            <li>Bloco novo "Como funciona daqui pra frente" (linha do tempo de Cobrança, com data).</li>
+            <li>Bloco novo "O que você viu agora × O que entra no app final".</li>
+            <li>CTA secundário novo: especialista no WhatsApp, em link de texto, abaixo do principal. Nunca botão.</li>
+            <li>Prova social: uma linha discreta no rodapé. Cases com % saem desta tela.</li>
+          </ul></dd></div>
+          <div><dt>Ordem na tela (no celular, empilhada)</dt><dd>Título com data → preço e checks → Assinar → linha do tempo → prévia × app final → especialista → "Agora não" → prova social. O botão de assinar fica acima da dobra em 1440×900; repita o botão no fim da página só se ela passar de 2 telas.</dd></div>
+        </dl></div>
+        <div class="notes">
+          <div class="states">
+            <div class="state"><b>Carregando</b>Skeleton no título e no preço. A data aparece junto com o resto, nunca depois.</div>
+            <div class="state"><b>Erro ao abrir o Stripe</b><span class="copy">Não conseguimos abrir o pagamento. Tente de novo em alguns segundos ou fale com um especialista.</span></div>
+            <div class="state"><b>Voltou do Stripe sem pagar</b><span class="copy">Pagamento não concluído. Nada foi cobrado.</span> Mesma página, botão igual.</div>
+            <div class="state"><b>Sem loja conectada</b>Sem link: "direto da sua loja Nuvemshop" vira <span class="copy">direto da sua loja Nuvemshop ou Shopify</span> e some o QR. Resto igual.</div>
+          </div>
+          <div class="dev"><ul>
+            <li><b>Data estimada</b> = data da visualização + 14 dias úteis. Exemplo: hoje <span class="js-today">09/11/2026</span> → <span class="js-date-full">30/11/2026</span>. Recalcule a cada carregamento (não salve a data de quando ele terminou o onboarding).</li>
+            <li><b>Dias úteis:</b> pula sábado, domingo e feriados nacionais: 1/1, Sexta-feira Santa, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11, 25/12. Por segurança do "até", pule também segunda e terça de Carnaval e Corpus Christi (pontos facultativos). Páscoa pelo algoritmo de Meeus; implementação de referência no fim desta página.</li>
+            <li>Conta a partir do dia útil seguinte à assinatura. Assinatura no sábado conta a partir de segunda.</li>
+            <li><b>Já existe <code>estimatedCompletionDateIso</code></b> na API, mas o backend grava agora + 14 dias <i>corridos</i>, no fim do onboarding (<code>complete-onboarding.usecase.ts</code>, <code>submit-tcr.usecase.ts</code>). Para a conta Loja Teste deu 23/11, uma data que a Korza não promete. Troque por dias úteis e recalcule na assinatura.</li>
+            <li>Formato: título por extenso (<span class="copy">até 30 de novembro</span>); linha do tempo curta (<span class="copy">até 30/11</span>). Se cruzar o ano, inclua o ano.</li>
+            <li><b>WhatsApp:</b> <code>https://wa.me/555194553299?text=Oi!%20Criei%20a%20conta%20da%20{loja}%20na%20Korza%20e%20tenho%20uma%20d%C3%BAvida%20antes%20de%20assinar.</code></li>
+            <li>Nome da plataforma (Nuvemshop/Shopify) vem do passo 02.</li>
+            <li>Eventos: <code>plan_page_viewed</code>, <code>whatsapp_clicked</code> (origem: plan), <code>checkout_started</code>.</li>
+          </ul></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 4b -->
+  <section id="painel">
+    <p class="eyebrow">4b · Painel sem assinatura</p>
+    <h2>Quem disse "Agora não" volta e encontra o mesmo argumento, no lugar dos zeros.</h2>
+    <article class="screen" style="border-top:0;padding-top:0">
+      <div class="screen-head"><span class="tag alt">Alterada</span><h3>Início (/dashboard) enquanto a conta não assina</h3></div>
+      <div class="funnel"><div><b>Objeção que resolve</b>Painel zerado sem explicação. Ele não sabe o que falta nem quando o app fica pronto</div><div><b>Próximo clique</b>Assinar por R$ 399/mês. Secundário: WhatsApp</div></div>
+      <div class="screen-body">
+        <div class="notes"><dl>
+          <div><dt>O que muda</dt><dd><ul>
+            <li>Com <code>isSubscriptionPaidFor = false</code>, os 4 indicadores, o gráfico de faturamento, "Hoje até…" e "Próxima campanha" (tudo zero) saem do topo, junto com o filtro "Últimos 30 dias".</li>
+            <li>Entra o bloco do plano em largura total: <span class="copy">Esperando sua assinatura</span> · <span class="copy">Seu app está montado. Ele pode estar no ar até 30 de novembro.</span> · <span class="copy">Assine e a gente constrói, publica na App Store e no Google Play e avisa você aqui. Você não precisa fazer mais nada.</span> · R$ 399/mês, os 4 checks, <span class="copy">Assinar por R$ 399/mês</span> e o WhatsApp.</li>
+            <li>Linha do tempo horizontal em 5 passos: Você montou (feito) → <b>Você assina</b> (você está aqui) → A Korza constrói → Publicamos → Até 30/11 · No ar.</li>
+            <li>Faixa do topo: <span class="copy">Assine hoje e seu app fica pronto até 30/11. Você não precisa fazer mais nada.</span></li>
+            <li>Card "Seu app": <span class="copy">Seu app pode estar no ar até 30/11. Assine e a gente começa a construção e a publicação nas lojas.</span></li>
+            <li>Próximos passos, Últimas campanhas e Novidades ficam como estão.</li>
+          </ul></dd></div>
+        </dl></div>
+        <div class="notes">
+          <div class="states">
+            <div class="state"><b>Carregando</b>Skeleton do bloco inteiro. Não mostrar os indicadores zerados enquanto o billing não responde.</div>
+            <div class="state"><b>Assinou</b>O bloco some e o Início volta a ser o de hoje. Status da implantação fica fora desta spec.</div>
+            <div class="state"><b>Com emulador</b>Um QR pequeno ao lado do CTA: <span class="copy">Veja seu app no celular</span>.</div>
+          </div>
+          <div class="dev"><ul>
+            <li>Mesmo componente da página do plano, na variante horizontal. Dados: <code>platform-billing.state</code>, data estimada, nome da loja.</li>
+            <li>Evento: <code>plan_block_viewed</code> (origem: dashboard).</li>
+          </ul></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 5 -->
+  <section id="mudancas">
+    <p class="eyebrow">5 · Mudanças para o dev</p>
+    <h2>Da maior clareza com menor esforço ao maior esforço.</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Mudança</th><th>Dúvida que tira</th><th>Esforço</th><th>Depende de</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td><b>Página do plano:</b> título com data estimada, checks novos (sem comissão, sem conta de desenvolvedor, sem fidelidade), linha do tempo "Como funciona daqui pra frente".</td><td>Quando fica pronto, o que eu faço</td><td><span class="eff b">Baixo</span></td><td>Função de dias úteis</td></tr>
+        <tr><td class="n">2</td><td><b>CTA de especialista no WhatsApp</b> na página do plano, como link de texto.</td><td>"Tenho dúvida e vou embora"</td><td><span class="eff b">Baixo</span></td><td>—</td></tr>
+        <tr><td class="n">3</td><td><b>Cobrança (antes de assinar):</b> tirar os cases com % (Loum 26,8%, Hiven 68%, Belletonn 20,7%), "em média 7 dias úteis" e "migração sem custo" do FAQ: não estão na lista de afirmações aprovadas pelo marketing. Trocar por "até 14 dias úteis" + data e pela linha de prova social.</td><td>Evita promessa de resultado</td><td><span class="eff b">Baixo</span></td><td>—</td></tr>
+        <tr><td class="n">4</td><td><b>Selo PRÉVIA e legenda</b> sob o celular do onboarding + bloco "O que você viu agora × O que entra no app final" no plano.</td><td>Como vai ficar</td><td><span class="eff b">Baixo</span></td><td>—</td></tr>
+        <tr><td class="n">5</td><td><b>Copy da tela de criar conta</b> ("Veja o app da sua loja antes de decidir", "Criar conta grátis").</td><td>O que eu ganho</td><td><span class="eff b">Baixo</span></td><td>—</td></tr>
+        <tr><td class="n">6</td><td><b>Um componente só</b> para a página do plano: usado em <code>complete</code>, em <code>/billing</code> e no topo do Início enquanto a conta não assinou (indicadores zerados saem). Faixa do topo e card "Seu app" ganham a data.</td><td>Mesma resposta em todo lugar; fim do painel zerado</td><td><span class="eff m">Médio</span></td><td>1</td></tr>
+        <tr><td class="n">7</td><td><b>Juntar Nome/link + Logo</b> numa tela "Identidade", com logo opcional e dica do link.</td><td>Para que serve o link; trava sem logo</td><td><span class="eff m">Médio</span></td><td>Logo opcional (em <code>dev</code>)</td></tr>
+        <tr><td class="n">8</td><td><b>Tela "Veja seu app no celular"</b> com QR/deep link, estados e evento <code>preview_phone_opened</code>. Variante "com emulador" da legenda e do QR menor no plano.</td><td>Como vai ficar, de verdade</td><td><span class="eff a">Alto</span></td><td>Emulador pronto</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted" style="font-size:13px">De 1 a 5 dá para entregar antes do emulador. A ordem do fluxo final é a da seção 2.</p>
+
+    <details class="box" style="margin-top:8px">
+      <summary style="cursor:pointer;font-weight:600">Referência: cálculo da data estimada (JS)</summary>
+      <pre class="mono" style="overflow-x:auto;margin:0;font-size:12px;line-height:1.5"><code>// Páscoa (Meeus/Jones/Butcher)
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),
+ g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,
+ m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const key=d=>`${d.getMonth()+1}-${d.getDate()}`;
+function holidays(y){const e=easter(y);
+ const fixed=['1-1','4-21','5-1','9-7','10-12','11-2','11-15','11-20','12-25'];
+ const mov=[add(e,-48),add(e,-47),add(e,-2),add(e,60)].map(key); // Carnaval seg/ter, Sexta Santa, Corpus Christi
+ return new Set([...fixed,...mov]);}
+function addBusinessDays(start,n){let d=new Date(start.getFullYear(),start.getMonth(),start.getDate()),c=0;
+ while(c&lt;n){d=add(d,1);const w=d.getDay();if(w!==0&amp;&amp;w!==6&amp;&amp;!holidays(d.getFullYear()).has(key(d)))c++;}return d;}
+// addBusinessDays(new Date(2026,10,9),14) → 30/11/2026</code></pre>
+    </details>
+  </section>
+</div>
+
+<script>
+(function(){
+  function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+  const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+  const key=d=>(d.getMonth()+1)+'-'+d.getDate();
+  function holidays(y){const e=easter(y);const fixed=['1-1','4-21','5-1','9-7','10-12','11-2','11-15','11-20','12-25'];return new Set(fixed.concat([add(e,-48),add(e,-47),add(e,-2),add(e,60)].map(key)));}
+  function addBD(s,n){let d=new Date(s.getFullYear(),s.getMonth(),s.getDate()),c=0;while(c<n){d=add(d,1);const w=d.getDay();if(w!==0&&w!==6&&!holidays(d.getFullYear()).has(key(d)))c++;}return d;}
+  try {
+    const today=new Date(), t=addBD(today,14);
+    const p=n=>String(n).padStart(2,'0');
+    const short=p(t.getDate())+'/'+p(t.getMonth()+1);
+    const long=t.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+    const full=short+'/'+t.getFullYear();
+    const tf=p(today.getDate())+'/'+p(today.getMonth()+1)+'/'+today.getFullYear();
+    document.querySelectorAll('.js-date').forEach(e=>e.textContent=short);
+    document.querySelectorAll('.js-date-long').forEach(e=>e.textContent=long);
+    document.querySelectorAll('.js-date-full').forEach(e=>e.textContent=full);
+    document.querySelectorAll('.js-today').forEach(e=>e.textContent=tf);
+  } catch(e) {}
+})();
+</script>

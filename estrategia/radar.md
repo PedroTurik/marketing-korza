@@ -25,12 +25,13 @@ impulsiona? qual criativo?** Só anunciar o que já está em produção; commit 
 
 | Item | Nível | Quando | Decisão |
 | --- | --- | --- | --- |
-| Pagamento na plataforma (self-serve) | A | **No ar desde 2026-11-06** | Vira "assine sem falar com ninguém" (`assina-sozinho`). Medição de conta criada e assinatura no ar desde 2026-11-07 (`plano-de-medicao.md`): a mídia paga está destravada |
+| Pagamento na plataforma (self-serve) | A | No ar desde 2026-11-06; **venda volta a passar por reunião em 2026-12-07** | A conta Apple da loja precisa de instrução, então o self-serve não fecha sozinho. `assina-sozinho` suspenso; o admin ganha link de agendamento (Calendly) depois do preview |
 | Novos planos | A | Sem data | Revisar preço, claims, `/precos/` e `sem-setup-comissao` antes de qualquer peça |
 | Listagem na Loja de Aplicativos Nuvem e Shopify App Store | A | Sem data | Lançamento + frente de SEO (`seo/estrategia.md`) |
 | Carrinho abandonado | A | "Em breve" | Não vender antes de sair. Ao sair: pauta prioritária, tema de maior dor |
 | Públicos | B | Plano futuro | Ignorar nas peças até o plano sair |
 | Logo opcional no onboarding (2026-10-30, em `dev`) | C | Ao entrar em produção | Sem peça |
+| Página "Novidades" no admin (2026-11-03) | C | No ar | Sem peça: comunicação com quem já é cliente |
 
 ## Próximos marcos
 
